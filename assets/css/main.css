@@ -163,6 +163,18 @@ input, select, textarea {
 		margin: 0 0 0.5 0;
 	}
 
+	.webinar-title {
+		margin-bottom: 0.1em;
+	}
+
+	.webinar-calendar-link {
+		margin-bottom: 1em;
+	}
+
+	.row.webinar-list {
+		margin-top: 2.25em;
+	}
+
 	h4 {
 		font-size: 1.25em;
 		line-height: 1.5em;
