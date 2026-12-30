@@ -32,7 +32,7 @@ jobs:
 
           for page in pages:
               html = (Path("_site") / page).read_text()
-              match = re.search(r"&copy;(\d{4}) SCOR WG #168", html)
+              match = re.search(r"&copy;(\d{4})\s+SCOR WG #168", html)
               if not match:
                   raise SystemExit(f"{page} is missing a rendered copyright year")
               if "{% include copyright-year.html %}" in html:
