@@ -1,0 +1,93 @@
+---
+---
+<!DOCTYPE HTML>
+<!--
+	Read Only by HTML5 UP
+	html5up.net | @ajlkn
+	Free for personal and commercial use under the CCA 3.0 license (html5up.net/license)
+-->
+<html>
+	<head>
+		<title>4D-BGC Publications List</title>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+		<link rel="stylesheet" href="assets/css/main.css" />
+	</head>
+	<body class="is-preload">
+
+		<!-- Header -->
+			<section id="header">
+				<header>
+					<a href="index.html" class="image avatar"><img src="images/logo-transparent.png" alt="4D-BGC homepage" /></a>
+					<p>Coordinating the Development of Gridded Four-Dimensional Data Products from Biogeochemical-Argo Observations</p>
+				</header>
+				<nav id="nav">
+					<ul>
+						<li><a href="webinar-series.html">Webinar Series</a></li>
+						<li><a href="publication-list.html" class="active">Publications List</a></li>
+						<li><a href="https://biogeochemical-argo.org/bgc-data-products.php" target="_blank">Data Products</a></li>
+						<li><a href="group-activities.html">Group Activities</a></li>
+						<li><a href="resources.html">Resources</a></li>
+					</ul>
+				</nav>
+				<footer>
+					<ul class="icons">
+						<li><a href="https://docs.google.com/forms/d/e/1FAIpQLSdqst_31Lh7Gb4hoQEiNPaocg8rxLD07kXWDtOWuyPVPb1SkQ/viewform?usp=share_link" class="icon solid fa-envelope" target="_blank"><p>Join the Mailing List!</p></a></li>
+					</ul>
+				</footer>
+			</section>
+
+		<!-- Wrapper -->
+			<div id="wrapper">
+
+				<!-- Main -->
+					<div id="main">
+						<section id="publications">
+							<div class="image main" data-position="center">
+								<img src="images/oce.jpg" alt="" />
+							</div>
+							<div class="container">
+								<header class="major">
+									<h1>4D-BGC Publications List</h1>
+									<p>A non-exhaustive list of publications related to 4D-BGC research. Within each year, citations are listed alphabetically by the first author's surname.</p>
+								</header>
+
+								{% assign publication_years = site.data.publications | map: "year" | uniq | sort | reverse %}
+								{% for year in publication_years %}
+									{% assign year_publications = site.data.publications | where: "year", year | sort: "sort_key" %}
+									<section id="year-{{ year }}">
+										<header class="minor"><h2>{{ year }}</h2></header>
+										<ul>
+											{% for publication in year_publications %}
+												<li data-sort-key="{{ publication.sort_key }}">{{ publication.citation | escape }} <a href="https://doi.org/{{ publication.doi }}">https://doi.org/{{ publication.doi }}</a></li>
+											{% endfor %}
+										</ul>
+									</section>
+								{% endfor %}
+							</div>
+						</section>
+					</div>
+
+				<!-- Footer -->
+					<section id="footer">
+						<div class="container">
+							<ul class="copyright">
+								<li>&copy;{% include copyright-year.html %} SCOR WG #168</li>
+								<li>Design: <a href="https://html5up.net">HTML5 UP</a></li>
+							</ul>
+						</div>
+					</section>
+
+			</div>
+
+		<!-- Scripts -->
+			<script src="assets/js/jquery.min.js"></script>
+			<script src="assets/js/jquery.scrollex.min.js"></script>
+			<script src="assets/js/jquery.scrolly.min.js"></script>
+			<script src="assets/js/browser.min.js"></script>
+			<script src="assets/js/breakpoints.min.js"></script>
+			<script src="assets/js/util.js"></script>
+			<script src="assets/js/main.js"></script>
+
+	</body>
+</html>
