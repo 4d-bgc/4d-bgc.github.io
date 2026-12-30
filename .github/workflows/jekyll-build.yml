@@ -1,0 +1,87 @@
+name: Jekyll build
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Build site with GitHub Pages Jekyll
+        uses: actions/jekyll-build-pages@v1
+
+      - name: Verify shared copyright year
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          pages = (
+              "index.html",
+              "publication-list.html",
+              "webinar-series.html",
+              "group-activities.html",
+              "resources.html",
+          )
+          years = set()
+
+          for page in pages:
+              html = (Path("_site") / page).read_text()
+              match = re.search(r"&copy;(\d{4}) SCOR WG #168", html)
+              if not match:
+                  raise SystemExit(f"{page} is missing a rendered copyright year")
+              if "{% include copyright-year.html %}" in html:
+                  raise SystemExit(f"{page} contains unrendered Liquid")
+              years.add(match.group(1))
+
+          if len(years) != 1:
+              raise SystemExit(f"Pages have inconsistent copyright years: {sorted(years)}")
+          PY
+
+      - name: Verify publication sections
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          source = Path("_data/publications.yml").read_text()
+          records = re.findall(r"(?m)^- year: (\d{4})\n  sort_key: ([^\n]+)$", source)
+          if not records:
+              raise SystemExit("No publication records found")
+
+          expected_years = sorted({year for year, _ in records}, reverse=True)
+          html = Path("_site/publication-list.html").read_text()
+          rendered_years = re.findall(r'<h2>(\d{4})</h2>', html)
+          if rendered_years != expected_years:
+              raise SystemExit(f"Unexpected publication years: {rendered_years}")
+
+          rendered_dois = len(re.findall(r'href="https://doi.org/', html))
+          if rendered_dois != len(records):
+              raise SystemExit(f"Expected {len(records)} DOI links, found {rendered_dois}")
+
+          for year in expected_years:
+              section = re.search(
+                  rf'<section id="year-{year}">(.*?)</section>',
+                  html,
+                  re.DOTALL,
+              )
+              if not section:
+                  raise SystemExit(f"Missing rendered section for {year}")
+              rendered_keys = re.findall(r'<li data-sort-key="([^"]+)"', section.group(1))
+              expected_keys = sorted(key for record_year, key in records if record_year == year)
+              if rendered_keys != expected_keys:
+                  raise SystemExit(f"Publications for {year} are not alphabetized")
+          PY
+
+      - name: Upload built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: jekyll-site
+          path: _site/
+          if-no-files-found: error
+          retention-days: 14
